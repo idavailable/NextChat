@@ -7,7 +7,6 @@ import RemarkGfm from "remark-gfm";
 import RehypeHighlight from "rehype-highlight";
 import { useRef, useState, RefObject, useEffect, useMemo } from "react";
 import { copyToClipboard } from "../utils";
-import mermaid from "mermaid";
 import Locale from "../locales";
 import LoadingIcon from "../icons/three-dots.svg";
 import React from "react";
@@ -22,17 +21,26 @@ export function Mermaid(props: { code: string }) {
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     if (props.code && ref.current) {
-      mermaid
-        .run({
-          nodes: [ref.current],
-          suppressErrors: true,
+      // mermaid 体积较大，遇到 mermaid 代码块时再按需加载
+      import("mermaid")
+        .then(({ default: mermaid }) => {
+          if (cancelled || !ref.current) return;
+          return mermaid.run({
+            nodes: [ref.current],
+            suppressErrors: true,
+          });
         })
         .catch((e) => {
+          if (cancelled) return;
           setHasError(true);
-          console.error("[Mermaid] ", e.message);
+          console.error("[Mermaid] ", e?.message ?? e);
         });
     }
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.code]);
 

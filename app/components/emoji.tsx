@@ -1,8 +1,4 @@
-import EmojiPicker, {
-  Emoji,
-  EmojiStyle,
-  Theme as EmojiTheme,
-} from "emoji-picker-react";
+import dynamic from "next/dynamic";
 
 import { ModelType } from "../store";
 
@@ -22,10 +18,13 @@ import BotIconHunyuan from "../icons/llm-icons/hunyuan.svg";
 import BotIconDoubao from "../icons/llm-icons/doubao.svg";
 import BotIconChatglm from "../icons/llm-icons/chatglm.svg";
 
-export function getEmojiUrl(unified: string, style: EmojiStyle) {
-  // Whoever owns this Content Delivery Network (CDN), I am using your CDN to serve emojis
-  // Old CDN broken, so I had to switch to this one
-  // Author: https://github.com/H0llyW00dzZ
+// emoji-picker-react 体积较大，仅在打开表情选择器时按需加载
+const EmojiPicker = dynamic(
+  () => import("emoji-picker-react").then((m) => m.default as any),
+  { ssr: false, loading: () => null },
+) as any;
+
+export function getEmojiUrl(unified: string, style: string = "apple") {
   return `https://fastly.jsdelivr.net/npm/emoji-datasource-apple/img/${style}/64/${unified}.png`;
 }
 
@@ -36,9 +35,9 @@ export function AvatarPicker(props: {
     <EmojiPicker
       width={"100%"}
       lazyLoadEmojis
-      theme={EmojiTheme.AUTO}
+      theme={"auto"}
       getEmojiUrl={getEmojiUrl}
-      onEmojiClick={(e) => {
+      onEmojiClick={(e: any) => {
         props.onEmojiClick(e.unified);
       }}
     />
@@ -68,7 +67,10 @@ export function Avatar(props: { model?: ModelType; avatar?: string }) {
       LlmIcon = BotIconClaude;
     } else if (modelName.includes("llama")) {
       LlmIcon = BotIconMeta;
-    } else if (modelName.startsWith("mixtral") || modelName.startsWith("codestral")) {
+    } else if (
+      modelName.startsWith("mixtral") ||
+      modelName.startsWith("codestral")
+    ) {
       LlmIcon = BotIconMistral;
     } else if (modelName.includes("deepseek")) {
       LlmIcon = BotIconDeepseek;
@@ -107,11 +109,14 @@ export function Avatar(props: { model?: ModelType; avatar?: string }) {
 }
 
 export function EmojiAvatar(props: { avatar: string; size?: number }) {
+  const size = props.size ?? 18;
   return (
-    <Emoji
-      unified={props.avatar}
-      size={props.size ?? 18}
-      getEmojiUrl={getEmojiUrl}
+    <img
+      src={getEmojiUrl(props.avatar, "apple")}
+      width={size}
+      height={size}
+      alt=""
+      style={{ width: size, height: size, objectFit: "contain" }}
     />
   );
 }

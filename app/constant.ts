@@ -494,7 +494,7 @@ export const VISION_MODEL_REGEXES = [
 
 export const EXCLUDE_VISION_MODEL_REGEXES = [/claude-3-5-haiku-20241022/];
 
-const deepseekModels = ["deepseek-v4-pro", "deepseek-flash"];
+const deepseekModels = ["deepseek-flash", "deepseek-v4-pro"];
 
 let seq = 1000; // 内置的模型序号生成器从1000开始
 export const DEFAULT_MODELS = [

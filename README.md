@@ -8,17 +8,17 @@
 
 - **只留中文**：仅简体中文界面
 - **莲斋主题**：宣纸米色底、墨色字、朱砂红点缀、衬线字体，支持浅色 / 深色
-- **仅 DeepSeek**：只保留 `deepseek-v4-pro`、`deepseek-flash`；前端请求同源 `/api/deepseek/*`，由 `public/_worker.js` 注入 Pages 环境变量 `DEEPSEEK_API_KEY`，页面无需填 Key
-- **Upstash 云同步**：`app/store/sync.ts` 固定 Upstash 实例，经 `/api/upstash/*` 代理；设置页可同步 / 导出 / 导入
+- **仅 DeepSeek**：默认 `deepseek-flash`，另可选 `deepseek-v4-pro`；前端请求同源 `/api/deepseek/*`，由 `public/_worker.js` 注入 Pages 环境变量 `DEEPSEEK_API_KEY`，页面无需填 Key
+- **Upstash 云同步**：经 `/api/upstash/*` 代理，实例地址与 Token 由 Worker 从 Pages 环境变量 `UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN` 注入，前端不保存密钥；设置页可同步 / 导出 / 导入
 - **精简设置**：头像、发送键、主题、字号、面具、提示词、模型参数、云同步、数据重置
-- **只适配 Cloudflare Pages**：已移除 Docker / Vercel / Tauri 桌面端 / GitHub Actions 等其他部署方式，以及多服务商、MCP、插件、Artifacts、TTS、Realtime、WebDAV、ShareGPT 等未用模块
+- **只适配 Cloudflare Pages**：已移除 Docker / Vercel / Tauri 桌面端 / GitHub Actions 等其他部署方式，以及多服务商、MCP、插件、Artifacts、TTS、Realtime、WebDAV、ShareGPT 等未用模块；`mermaid`、`emoji-picker-react` 改为按需加载
 
 ## 关键文件
 
 - `public/_worker.js`：Pages Worker（`/api/config`、`/api/deepseek/*`、`/api/upstash/*`、静态资源与禁缓存头）
 - `app/constant.ts`：`DEFAULT_MODELS` 仅保留 DeepSeek 模型
 - `app/client/platforms/deepseek.ts`：唯一的模型客户端
-- `app/store/sync.ts`：固定 Upstash endpoint / apiKey（persist version 迁移强制刷新）
+- `app/store/sync.ts`：云同步状态（不再存 Upstash endpoint / apiKey）
 - `app/store/access.ts`：默认 DeepSeek + 同源代理 + 无需访问码
 
 ## 部署（Cloudflare Pages Direct Upload）
@@ -29,7 +29,7 @@ CLOUDFLARE_API_TOKEN=xxx CLOUDFLARE_ACCOUNT_ID=xxx \
   npx wrangler@3.99.0 pages deploy out --project-name=nextchat --branch=main
 ```
 
-- Pages Production 环境变量：`DEEPSEEK_API_KEY`（Worker 代理上游注入）
+- Pages Production 环境变量：`DEEPSEEK_API_KEY`（DeepSeek 代理）、`UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN`（云同步代理）
 - 推送 GitHub 不会触发构建，需按上面命令部署，或自行在仓库配置 CF secrets 后用 wrangler 发布
 
 ## 本地开发

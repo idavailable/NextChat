@@ -75,10 +75,9 @@ export function createUpstashClient(store: SyncStore) {
       await this.redisSet(chunkCountKey, index.toString());
     },
 
-    headers() {
-      return {
-        Authorization: `Bearer ${config.apiKey}`,
-      };
+    headers(): Record<string, string> {
+      // 鉴权由 Worker（Pages 环境变量）注入，前端不携带 Token
+      return {};
     },
     path(path: string, proxyUrl: string = "") {
       if (!path.endsWith("/")) {
@@ -92,19 +91,8 @@ export function createUpstashClient(store: SyncStore) {
         proxyUrl += "/";
       }
 
-      let url;
       const pathPrefix = "/api/upstash/";
-
-      try {
-        let u = new URL(proxyUrl + pathPrefix + path);
-        // add query params
-        u.searchParams.append("endpoint", config.endpoint);
-        url = u.toString();
-      } catch (e) {
-        url = pathPrefix + path + "?endpoint=" + config.endpoint;
-      }
-
-      return url;
+      return proxyUrl + pathPrefix + path;
     },
   };
 }

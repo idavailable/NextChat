@@ -54,7 +54,7 @@ export const DEFAULT_CONFIG = {
   models: DEFAULT_MODELS as any as LLMModel[],
 
   modelConfig: {
-    model: "deepseek-v4-pro" as ModelType,
+    model: "deepseek-flash" as ModelType,
     providerName: "DeepSeek" as ServiceProvider,
     temperature: 0.5,
     top_p: 1,
@@ -146,7 +146,7 @@ export const useAppConfig = createPersistStore(
   }),
   {
     name: StoreKey.Config,
-    version: 4.2,
+    version: 4.3,
 
     merge(persistedState, currentState) {
       const state = persistedState as ChatConfig | undefined;
@@ -216,6 +216,13 @@ export const useAppConfig = createPersistStore(
         state.modelConfig.compressModel = "";
         state.modelConfig.compressProviderName = "";
         state.customModels = "";
+      }
+
+      if (version < 4.3) {
+        state.models = DEFAULT_MODELS as any;
+        state.modelConfig.model = DEFAULT_CONFIG.modelConfig.model;
+        state.modelConfig.providerName =
+          DEFAULT_CONFIG.modelConfig.providerName;
       }
 
       return state as any;

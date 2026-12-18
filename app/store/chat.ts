@@ -787,7 +787,7 @@ export const useChatStore = createPersistStore(
   },
   {
     name: StoreKey.Chat,
-    version: 3.3,
+    version: 3.4,
     migrate(persistedState, version) {
       const state = persistedState as any;
       const newState = JSON.parse(
@@ -849,6 +849,15 @@ export const useChatStore = createPersistStore(
           const config = useAppConfig.getState();
           s.mask.modelConfig.compressModel = "";
           s.mask.modelConfig.compressProviderName = "";
+        });
+      }
+
+      // 3.4：默认模型切换为 deepseek-flash，旧会话里沿用旧默认 v4-pro 的一并切换
+      if (version < 3.4) {
+        newState.sessions.forEach((s) => {
+          if (s.mask?.modelConfig?.model === "deepseek-v4-pro") {
+            s.mask.modelConfig.model = "deepseek-flash";
+          }
         });
       }
 

@@ -22,10 +22,9 @@ const DEFAULT_SYNC_STATE = {
   useProxy: true,
   proxyUrl: ApiPath.Cors as string,
 
+  // Upstash 地址与 Token 由 public/_worker.js 从 Pages 环境变量注入，前端不保存
   upstash: {
-    endpoint: "https://immense-hyena-257825.upstash.io",
     username: STORAGE_KEY,
-    apiKey: "gQAAAAAAA-8hAAIgcDJmNDY0NjQ2MDlhMTY0ZGRmYmI3NTBmYTIwNGI0YTZiYw",
   },
 
   lastSyncTime: 0,
@@ -114,16 +113,16 @@ export const useSyncStore = createPersistStore(
   }),
   {
     name: StoreKey.Sync,
-    version: 12.0, // 2. 强制提升版本号
+    version: 13.0,
 
     migrate(persistedState, version) {
-      const newState = persistedState as typeof DEFAULT_SYNC_STATE;
+      const newState = persistedState as any;
 
-      // 3. 核心注入：无论版本多少，强制刷新为最新硬编码值
-      newState.upstash.apiKey =
-        "gQAAAAAAA-8hAAIgcDJmNDY0NjQ2MDlhMTY0ZGRmYmI3NTBmYTIwNGI0YTZiYw";
-      newState.upstash.endpoint = "https://immense-hyena-257825.upstash.io";
+      // 13.0：移除前端残留的 Upstash endpoint / apiKey，改由 Worker 环境变量注入
+      newState.upstash = { username: STORAGE_KEY };
       newState.provider = ProviderType.UpStash;
+      newState.useProxy = true;
+      newState.proxyUrl = ApiPath.Cors as string;
 
       return newState as any;
     },
