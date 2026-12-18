@@ -13,12 +13,6 @@ import { showToast } from "../components/ui-lib";
 import Locale from "../locales";
 import { createSyncClient, ProviderType } from "../utils/cloud";
 
-export interface WebDavConfig {
-  server: string;
-  username: string;
-  password: string;
-}
-
 const isApp = !!getClientConfig()?.isApp;
 export type SyncStore = GetStoreState<typeof useSyncStore>;
 
@@ -28,11 +22,10 @@ const DEFAULT_SYNC_STATE = {
   useProxy: true,
   proxyUrl: ApiPath.Cors as string,
 
-  webdav: { endpoint: "", username: "", password: "" },
   upstash: {
-    endpoint: "https://premium-octopus-118297.upstash.io",
+    endpoint: "https://immense-hyena-257825.upstash.io",
     username: STORAGE_KEY,
-    apiKey: "gQAAAAAAAc4ZAAIgcDI0Y2IxYjkyZjk1ZDI0ZmJjYWNjOGEwYWQ4MWEzZmU0ZQ",
+    apiKey: "gQAAAAAAA-8hAAIgcDJmNDY0NjQ2MDlhMTY0ZGRmYmI3NTBmYTIwNGI0YTZiYw",
   },
 
   lastSyncTime: 0,
@@ -43,9 +36,13 @@ export const useSyncStore = createPersistStore(
   DEFAULT_SYNC_STATE,
   (set, get) => ({
     cloudSync() {
-      const config = get()[get().provider as keyof typeof DEFAULT_SYNC_STATE] as any;
+      const config = get()[
+        get().provider as keyof typeof DEFAULT_SYNC_STATE
+      ] as any;
       if (!config) return false;
-      return Object.values(config).every((c) => c !== undefined && c !== null && c.toString().length > 0);
+      return Object.values(config).every(
+        (c) => c !== undefined && c !== null && c.toString().length > 0,
+      );
     },
 
     markSyncTime() {
@@ -117,14 +114,15 @@ export const useSyncStore = createPersistStore(
   }),
   {
     name: StoreKey.Sync,
-    version: 11.0, // 2. 强制提升版本号
+    version: 12.0, // 2. 强制提升版本号
 
     migrate(persistedState, version) {
       const newState = persistedState as typeof DEFAULT_SYNC_STATE;
 
       // 3. 核心注入：无论版本多少，强制刷新为最新硬编码值
-      newState.upstash.apiKey = "gQAAAAAAAc4ZAAIgcDI0Y2IxYjkyZjk1ZDI0ZmJjYWNjOGEwYWQ4MWEzZmU0ZQ";
-      newState.upstash.endpoint = "https://premium-octopus-118297.upstash.io";
+      newState.upstash.apiKey =
+        "gQAAAAAAA-8hAAIgcDJmNDY0NjQ2MDlhMTY0ZGRmYmI3NTBmYTIwNGI0YTZiYw";
+      newState.upstash.endpoint = "https://immense-hyena-257825.upstash.io";
       newState.provider = ProviderType.UpStash;
 
       return newState as any;

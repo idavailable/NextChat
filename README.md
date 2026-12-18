@@ -1,48 +1,46 @@
 # 莲斋对话
 
-基于 [NextChat](https://github.com/ChatGPTNextWeb/ChatGPT-Next-Web) 精简改版的个人中文 AI 对话站。
+基于 [NextChat](https://github.com/ChatGPTNextWeb/ChatGPT-Next-Web) 精简改版的中文 AI 对话前端，莲斋宣纸主题，**仅适配 Cloudflare Pages**。
 
 在线地址：<https://chat.dhxlsfn.dpdns.org>
 
 ## 特点
 
-- **只留中文**：仅保留简体中文界面
+- **只留中文**：仅简体中文界面
 - **莲斋主题**：宣纸米色底、墨色字、朱砂红点缀、衬线字体，支持浅色 / 深色
-- **默认 DeepSeek**：页面无需填 Key；`public/_worker.js` 作为 Cloudflare Pages Worker 代理 `/api/deepseek/*`，密钥读取 Pages 环境变量 `DEEPSEEK_API_KEY`
-- **Upstash 云同步**：`app/store/sync.ts` 固定 Upstash 配置，`/api/upstash/*` 由 Worker 代理，设置页可一键同步 / 导出导入
-- **精简设置**：头像、发送键、主题、字号、面具、提示词、模型参数（模型 / 温度 / max_tokens / 历史条数 / 压缩阈值）、云同步、数据重置；模型只列 `deepseek-v4-pro`、`deepseek-flash`
-- **精简侧栏**：去掉发现页、MCP 入口与 GitHub 外链
-- **固定模型**：内置面具统一使用 `deepseek-v4-pro`
+- **仅 DeepSeek**：只保留 `deepseek-v4-pro`、`deepseek-flash`；前端请求同源 `/api/deepseek/*`，由 `public/_worker.js` 注入 Pages 环境变量 `DEEPSEEK_API_KEY`，页面无需填 Key
+- **Upstash 云同步**：`app/store/sync.ts` 固定 Upstash 实例，经 `/api/upstash/*` 代理；设置页可同步 / 导出 / 导入
+- **精简设置**：头像、发送键、主题、字号、面具、提示词、模型参数、云同步、数据重置
+- **只适配 Cloudflare Pages**：已移除 Docker / Vercel / Tauri 桌面端 / GitHub Actions 等其他部署方式，以及多服务商、MCP、插件、Artifacts、TTS、Realtime、WebDAV、ShareGPT 等未用模块
 
 ## 关键文件
 
 - `public/_worker.js`：Pages Worker（`/api/config`、`/api/deepseek/*`、`/api/upstash/*`、静态资源与禁缓存头）
 - `app/constant.ts`：`DEFAULT_MODELS` 仅保留 DeepSeek 模型
-- `app/store/sync.ts`：固定 Upstash endpoint / apiKey
+- `app/client/platforms/deepseek.ts`：唯一的模型客户端
+- `app/store/sync.ts`：固定 Upstash endpoint / apiKey（persist version 迁移强制刷新）
 - `app/store/access.ts`：默认 DeepSeek + 同源代理 + 无需访问码
 
-## 部署
-
-Cloudflare Pages 项目 `nextchat`（Direct Upload，推送 GitHub 不会自动部署）：
+## 部署（Cloudflare Pages Direct Upload）
 
 ```bash
-yarn install --frozen-lockfile
-yarn export
-wrangler pages deploy out --project-name=nextchat --branch=main
+yarn export   # 静态导出到 out/（含 _worker.js、_headers）
+CLOUDFLARE_API_TOKEN=xxx CLOUDFLARE_ACCOUNT_ID=xxx \
+  npx wrangler@3.99.0 pages deploy out --project-name=nextchat --branch=main
 ```
 
-- 构建输出目录：`out`
-- Production 环境变量：`DEEPSEEK_API_KEY`（Pages 项目已配置）
+- Pages Production 环境变量：`DEEPSEEK_API_KEY`（Worker 代理上游注入）
+- 推送 GitHub 不会触发构建，需按上面命令部署，或自行在仓库配置 CF secrets 后用 wrangler 发布
 
 ## 本地开发
 
 ```bash
 npm install
-npm run dev
-npm run export   # 静态导出到 out/（含 _worker.js）
+npm run dev      # 本地开发
+npm run export   # 静态导出到 out/
 ```
 
-> 本地 `npm run dev` 不会运行 `_worker.js` 的 `/api` 代理，需用 `wrangler pages dev out` 才能联调默认 DeepSeek。
+> 本地 `npm run dev` 不会运行 `_worker.js` 的 `/api` 代理，联调默认 DeepSeek / 同步请用 `npx wrangler pages dev out`。
 
 ## 许可证
 

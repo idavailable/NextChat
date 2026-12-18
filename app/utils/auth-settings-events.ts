@@ -1,19 +1,5 @@
-import { sendGAEvent } from "@next/third-parties/google";
-
-export function trackConversationGuideToCPaymentClick() {
-  sendGAEvent("event", "ConversationGuideToCPaymentClick", { value: 1 });
-}
-
-export function trackAuthorizationPageButtonToCPaymentClick() {
-  sendGAEvent("event", "AuthorizationPageButtonToCPaymentClick", { value: 1 });
-}
-
-export function trackAuthorizationPageBannerToCPaymentClick() {
-  sendGAEvent("event", "AuthorizationPageBannerToCPaymentClick", {
-    value: 1,
-  });
-}
-
-export function trackSettingsPageGuideToCPaymentClick() {
-  sendGAEvent("event", "SettingsPageGuideToCPaymentClick", { value: 1 });
-}
+// 埋点已移除：仅部署 Cloudflare Pages，不接入第三方统计
+export function trackConversationGuideToCPaymentClick() {}
+export function trackAuthorizationPageButtonToCPaymentClick() {}
+export function trackAuthorizationPageBannerToCPaymentClick() {}
+export function trackSettingsPageGuideToCPaymentClick() {}

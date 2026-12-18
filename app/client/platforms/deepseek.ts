@@ -6,7 +6,6 @@ import {
   useAppConfig,
   useChatStore,
   ChatMessageTool,
-  usePluginStore,
 } from "@/app/store";
 import { streamWithThink } from "@/app/utils/chat";
 import {
@@ -14,6 +13,7 @@ import {
   getHeaders,
   LLMApi,
   LLMModel,
+  MultimodalContent,
   SpeechOptions,
 } from "../api";
 import {
@@ -21,7 +21,21 @@ import {
   getMessageTextContentWithoutThinking,
   getTimeoutMSByModel,
 } from "@/app/utils";
-import { RequestPayload } from "./openai";
+export interface RequestPayload {
+  messages: {
+    role: "developer" | "system" | "user" | "assistant";
+    content: string | MultimodalContent[];
+  }[];
+  stream?: boolean;
+  model: string;
+  temperature: number;
+  presence_penalty: number;
+  frequency_penalty: number;
+  top_p: number;
+  max_tokens?: number;
+  max_completion_tokens?: number;
+}
+
 import { fetch } from "@/app/utils/stream";
 
 export class DeepSeekApi implements LLMApi {
@@ -134,17 +148,12 @@ export class DeepSeekApi implements LLMApi {
       );
 
       if (shouldStream) {
-        const [tools, funcs] = usePluginStore
-          .getState()
-          .getAsTools(
-            useChatStore.getState().currentSession().mask?.plugin || [],
-          );
         return streamWithThink(
           chatPath,
           requestPayload,
           getHeaders(),
-          tools as any,
-          funcs,
+          [],
+          {},
           controller,
           // parseSSE
           (text: string, runTools: ChatMessageTool[]) => {
