@@ -10,7 +10,7 @@
 - **莲斋主题**：宣纸米色底、墨色字、朱砂红点缀、衬线字体，支持浅色 / 深色
 - **默认 DeepSeek**：页面无需填 Key；`public/_worker.js` 作为 Cloudflare Pages Worker 代理 `/api/deepseek/*`，密钥读取 Pages 环境变量 `DEEPSEEK_API_KEY`
 - **Upstash 云同步**：`app/store/sync.ts` 固定 Upstash 配置，`/api/upstash/*` 由 Worker 代理，设置页可一键同步 / 导出导入
-- **精简设置**：头像、发送键、主题、字号、面具、提示词、模型参数（模型 / 温度 / max_tokens / 历史条数 / 压缩阈值）、云同步、数据重置；模型只列 `deepseek-v4-pro`、`deepseek-v4-flash`
+- **精简设置**：头像、发送键、主题、字号、面具、提示词、模型参数（模型 / 温度 / max_tokens / 历史条数 / 压缩阈值）、云同步、数据重置；模型只列 `deepseek-v4-pro`、`deepseek-flash`
 - **精简侧栏**：去掉发现页、MCP 入口与 GitHub 外链
 - **固定模型**：内置面具统一使用 `deepseek-v4-pro`
 
