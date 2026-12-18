@@ -40,7 +40,7 @@ export class ErrorBoundary extends React.Component<any, IErrorBoundaryState> {
       // Render error message
       return (
         <div className="error">
-          <h2>Oops, something went wrong!</h2>
+          <h2>页面出了点问题</h2>
           <pre>
             <code>{this.state.error?.toString()}</code>
             <code>{this.state.info?.componentStack}</code>
@@ -48,15 +48,11 @@ export class ErrorBoundary extends React.Component<any, IErrorBoundaryState> {
 
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <a href={ISSUE_URL} className="report">
-              <IconButton
-                text="Report This Error"
-                icon={<GithubIcon />}
-                bordered
-              />
+              <IconButton text="反馈此错误" icon={<GithubIcon />} bordered />
             </a>
             <IconButton
               icon={<ResetIcon />}
-              text="Clear All Data"
+              text="清空全部数据"
               onClick={async () => {
                 if (await showConfirm(Locale.Settings.Danger.Reset.Confirm)) {
                   this.clearAndSaveData();
