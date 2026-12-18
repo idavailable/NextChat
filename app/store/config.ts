@@ -64,8 +64,8 @@ export const DEFAULT_CONFIG = {
   models: DEFAULT_MODELS as any as LLMModel[],
 
   modelConfig: {
-    model: "gpt-4o-mini" as ModelType,
-    providerName: "OpenAI" as ServiceProvider,
+    model: "deepseek-v4-pro" as ModelType,
+    providerName: "DeepSeek" as ServiceProvider,
     temperature: 0.5,
     top_p: 1,
     max_tokens: 4000,
@@ -195,7 +195,7 @@ export const useAppConfig = createPersistStore(
   }),
   {
     name: StoreKey.Config,
-    version: 4.1,
+    version: 4.2,
 
     merge(persistedState, currentState) {
       const state = persistedState as ChatConfig | undefined;
@@ -253,6 +253,18 @@ export const useAppConfig = createPersistStore(
           DEFAULT_CONFIG.modelConfig.compressModel;
         state.modelConfig.compressProviderName =
           DEFAULT_CONFIG.modelConfig.compressProviderName;
+      }
+
+      if (version < 4.2) {
+        state.models = DEFAULT_MODELS as any;
+        if (!DEFAULT_MODELS.some((m) => m.name === state.modelConfig.model)) {
+          state.modelConfig.model = DEFAULT_CONFIG.modelConfig.model;
+        }
+        state.modelConfig.providerName =
+          DEFAULT_CONFIG.modelConfig.providerName;
+        state.modelConfig.compressModel = "";
+        state.modelConfig.compressProviderName = "";
+        state.customModels = "";
       }
 
       return state as any;

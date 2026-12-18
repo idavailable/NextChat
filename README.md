@@ -4,32 +4,45 @@
 
 在线地址：<https://chat.dhxlsfn.dpdns.org>
 
-## 改版内容
+## 特点
 
-- **只留中文**：仅保留简体中文界面，删除其他语言包与多语言 README
-- **莲斋主题**：宣纸米色底、墨色字、朱砂红点缀、衬线字体，与 `liuyao.dhxlsfn.dpdns.org` 风格一致，支持浅色 / 深色
-- **精简设置**：只保留头像、发送键、主题、字号、面具启动页、提示词、模型接口、模型参数与数据重置；移除更新检查、云同步、TTS、实时语音、余额查询、SaaS 推广等
-- **精简侧栏**：移除发现页、MCP 入口与 GitHub 外链，保留面具与新建对话
-- **纯静态部署**：`out/` 直接部署到 Cloudflare Pages，无后端
+- **只留中文**：仅保留简体中文界面
+- **莲斋主题**：宣纸米色底、墨色字、朱砂红点缀、衬线字体，支持浅色 / 深色
+- **默认 DeepSeek**：页面无需填 Key；`public/_worker.js` 作为 Cloudflare Pages Worker 代理 `/api/deepseek/*`，密钥读取 Pages 环境变量 `DEEPSEEK_API_KEY`
+- **Upstash 云同步**：`app/store/sync.ts` 固定 Upstash 配置，`/api/upstash/*` 由 Worker 代理，设置页可一键同步 / 导出导入
+- **精简设置**：头像、发送键、主题、字号、面具、提示词、模型参数（模型 / 温度 / max_tokens / 历史条数 / 压缩阈值）、云同步、数据重置；模型只列 `deepseek-v4-pro`、`deepseek-v4-flash`
+- **精简侧栏**：去掉发现页、MCP 入口与 GitHub 外链
+- **固定模型**：内置面具统一使用 `deepseek-v4-pro`
+
+## 关键文件
+
+- `public/_worker.js`：Pages Worker（`/api/config`、`/api/deepseek/*`、`/api/upstash/*`、静态资源与禁缓存头）
+- `app/constant.ts`：`DEFAULT_MODELS` 仅保留 DeepSeek 模型
+- `app/store/sync.ts`：固定 Upstash endpoint / apiKey
+- `app/store/access.ts`：默认 DeepSeek + 同源代理 + 无需访问码
+
+## 部署
+
+Cloudflare Pages 项目 `nextchat`（Direct Upload，推送 GitHub 不会自动部署）：
+
+```bash
+yarn install --frozen-lockfile
+yarn export
+wrangler pages deploy out --project-name=nextchat --branch=main
+```
+
+- 构建输出目录：`out`
+- Production 环境变量：`DEEPSEEK_API_KEY`（Pages 项目已配置）
 
 ## 本地开发
 
 ```bash
 npm install
-npm run dev      # 开发
-npm run export   # 静态导出到 out/
+npm run dev
+npm run export   # 静态导出到 out/（含 _worker.js）
 ```
 
-Cloudflare Pages 配置：构建命令 `yarn export`，输出目录 `out`。
-
-## 使用说明
-
-1. 打开站点，点击左下角齿轮进入 **设置**
-2. 在「模型接口」选择服务商（OpenAI 兼容接口选「OpenAI 兼容」），填写接口地址与 API Key
-3. 如有额外模型，在「自定义模型名」用英文逗号填写，例如 `qwen-plus,qwen-max,deepseek-chat`
-4. 在「模型」下拉中选择模型即可对话
-
-> 静态部署无服务端，API Key 仅保存在当前浏览器 localStorage 中。
+> 本地 `npm run dev` 不会运行 `_worker.js` 的 `/api` 代理，需用 `wrangler pages dev out` 才能联调默认 DeepSeek。
 
 ## 许可证
 
