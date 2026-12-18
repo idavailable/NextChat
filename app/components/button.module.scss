@@ -20,10 +20,16 @@
 
   &.primary {
     background-color: var(--primary);
-    color: white;
+    color: #fffdf8;
 
     path {
-      fill: white !important;
+      fill: #fffdf8 !important;
+    }
+
+    &:hover,
+    &:focus {
+      background-color: var(--primary);
+      filter: brightness(1.08);
     }
   }
 
@@ -42,8 +48,9 @@
     }
   }
 
-  &:hover,
-  &:focus {
+  &:not(.primary):not(.danger):hover,
+  &:not(.primary):not(.danger):focus {
+    background-color: var(--hover-color);
     border-color: var(--primary);
   }
 }

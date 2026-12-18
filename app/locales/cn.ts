@@ -1,21 +1,9 @@
-import { getClientConfig } from "../config/client";
 import { SubmitKey } from "../store/config";
-import { SAAS_CHAT_UTM_URL } from "@/app/constant";
-
-const isApp = !!getClientConfig()?.isApp;
 
 const cn = {
   WIP: "该功能仍在开发中……",
   Error: {
-    Unauthorized: isApp
-      ? `😆 对话遇到了一些问题，不用慌:
-       \\ 1️⃣ 想要零配置开箱即用，[点击这里立刻开启对话 🚀](${SAAS_CHAT_UTM_URL})
-       \\ 2️⃣ 如果你想消耗自己的 OpenAI 资源，点击[这里](/#/settings)修改设置 ⚙️`
-      : `😆 对话遇到了一些问题，不用慌:
-       \ 1️⃣ 想要零配置开箱即用，[点击这里立刻开启对话 🚀](${SAAS_CHAT_UTM_URL})
-       \ 2️⃣ 如果你正在使用私有部署版本，点击[这里](/#/auth)输入访问秘钥 🔑
-       \ 3️⃣ 如果你想消耗自己的 OpenAI 资源，点击[这里](/#/settings)修改设置 ⚙️
-       `,
+    Unauthorized: `尚未配置模型接口，请先点击[这里](/#/settings)填写接口地址与 API 密钥 ⚙️`,
   },
   Auth: {
     Return: "返回",
@@ -159,7 +147,7 @@ const cn = {
   },
   Settings: {
     Title: "设置",
-    SubTitle: "所有设置选项",
+    SubTitle: "精简常用选项",
     ShowPassword: "显示密码",
 
     Danger: {
@@ -333,14 +321,14 @@ const cn = {
       },
       OpenAI: {
         ApiKey: {
-          Title: "API Key",
-          SubTitle: "使用自定义 OpenAI Key 绕过密码访问限制",
-          Placeholder: "OpenAI API Key",
+          Title: "接口密钥",
+          SubTitle: "填写该接口对应的 API Key",
+          Placeholder: "API Key",
         },
 
         Endpoint: {
           Title: "接口地址",
-          SubTitle: "除默认地址外，必须包含 http(s)://",
+          SubTitle: "兼容 OpenAI 格式，需包含 http(s)://",
         },
       },
       Azure: {

@@ -83,6 +83,7 @@
   margin-bottom: 20px;
   animation: slide-in ease 0.3s;
   background: var(--white);
+  overflow: hidden;
 }
 
 .list .list-item:last-child {
@@ -90,8 +91,9 @@
 }
 
 .modal-container {
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--shadow);
   background-color: var(--white);
+  border: 1px solid var(--line);
   border-radius: 12px;
   width: 80vw;
   max-width: 900px;
