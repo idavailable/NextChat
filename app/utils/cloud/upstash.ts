@@ -1,5 +1,6 @@
-import { STORAGE_KEY } from "@/app/constant";
+import { ACCESS_CODE_PREFIX, STORAGE_KEY } from "@/app/constant";
 import { SyncStore } from "@/app/store/sync";
+import { useAccessStore } from "@/app/store/access";
 import { chunks } from "../format";
 
 export type UpstashConfig = SyncStore["upstash"];
@@ -76,8 +77,13 @@ export function createUpstashClient(store: SyncStore) {
     },
 
     headers(): Record<string, string> {
-      // 鉴权由 Worker（Pages 环境变量）注入，前端不携带 Token
-      return {};
+      // Worker 开启 ACCESS_CODE 后，云同步代理也要带访问码，否则会 401
+      const accessStore = useAccessStore.getState();
+      return accessStore.needCode && accessStore.accessCode
+        ? {
+            Authorization: `Bearer ${ACCESS_CODE_PREFIX}${accessStore.accessCode.trim()}`,
+          }
+        : {};
     },
     path(path: string, proxyUrl: string = "") {
       if (!path.endsWith("/")) {

@@ -63,6 +63,9 @@ const DEFAULT_AI302_URL = isApp ? AI302_BASE_URL : ApiPath["302.AI"];
 
 const DEFAULT_ACCESS_STATE = {
   accessCode: "",
+  // 访问码 + 人机验证换来的短期令牌（Worker 的 TOKEN_SECRET 启用后才有值）
+  accessToken: "",
+  accessTokenExp: 0,
   useCustomConfig: true,
 
   provider: ServiceProvider.DeepSeek,
@@ -140,6 +143,7 @@ const DEFAULT_ACCESS_STATE = {
 
   // server config
   needCode: false,
+  turnstileSiteKey: "",
   hideUserApiKey: false,
   hideBalanceQuery: false,
   disableGPT4: false,

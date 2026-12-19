@@ -164,6 +164,14 @@ export function getHeaders(ignoreHeaders: boolean = false) {
     );
   }
 
+  // 服务端开启人机验证后，聊天请求要带访问码换来的短期令牌
+  if (
+    accessStore.accessToken &&
+    accessStore.accessTokenExp * 1000 > Date.now()
+  ) {
+    headers["x-access-token"] = accessStore.accessToken;
+  }
+
   return headers;
 }
 

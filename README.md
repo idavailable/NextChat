@@ -28,7 +28,7 @@ CLOUDFLARE_API_TOKEN=xxx CLOUDFLARE_ACCOUNT_ID=xxx \
   npx wrangler@3.99.0 pages deploy out --project-name=nextchat --branch=main
 ```
 
-- Pages Production 环境变量：`DEEPSEEK_API_KEY`（DeepSeek 代理）、`UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN`（云同步代理）
+- Pages Production 环境变量：`DEEPSEEK_API_KEY`（DeepSeek 代理）、`ACCESS_CODE`（访问码，配置后开启校验）、`UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN`（云同步代理）
 - 推送 GitHub 不会触发构建，需按上面命令部署，或自行在仓库配置 CF secrets 后用 wrangler 发布
 
 ## 本地开发

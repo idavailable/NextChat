@@ -117,6 +117,7 @@ export function WindowContent(props: { children: React.ReactNode }) {
 
 function Screen() {
   const config = useAppConfig();
+  const accessStore = useAccessStore();
   const location = useLocation();
   const isHome = location.pathname === Path.Home;
   const isAuth = location.pathname === Path.Auth;
@@ -126,7 +127,17 @@ function Screen() {
     getClientConfig()?.isApp || (config.tightBorder && !isMobileScreen);
 
   const renderContent = () => {
-    if (isAuth) return <AuthPage />;
+    // 服务端开启了访问码、但本地还没填时，直接进访问码页，避免看到聊天界面却一直 401
+    // 开了人机验证后，令牌过期同样回访问码页重新验证
+    const needVerify =
+      accessStore.turnstileSiteKey !== "" &&
+      accessStore.accessTokenExp * 1000 <= Date.now();
+    if (
+      isAuth ||
+      (accessStore.needCode &&
+        (accessStore.accessCode.length === 0 || needVerify))
+    )
+      return <AuthPage />;
     return (
       <>
         <SideBar
