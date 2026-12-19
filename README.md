@@ -2,7 +2,6 @@
 
 基于 [NextChat](https://github.com/ChatGPTNextWeb/ChatGPT-Next-Web) 精简改版的中文 AI 对话前端，莲斋宣纸主题，**仅适配 Cloudflare Pages**。
 
-在线地址：<https://chat.dhxlsfn.dpdns.org>
 
 ## 特点
 
